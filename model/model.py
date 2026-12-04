@@ -5,6 +5,25 @@ from database.dao import DAO
 class Model:
     def __init__(self):
         self.G = nx.Graph()
+        self.dizionario_stazioni = {}  #mapping
+        self.lista_stazioni = []
+        self.lista_tratte = []
+
+
+    def get_stazioni(self):
+        if len(self.lista_stazioni) == 0:
+            self.lista_stazioni = DAO.read_all_stations()
+
+        for stazione in self.lista_stazioni:
+            self.dizionario_stazioni[stazione.id] = stazione
+
+        return self.lista_stazioni
+
+    def get_tratte(self):
+        if len(self.lista_tratte) == 0:
+            self.lista_tratte = DAO.read_all_route(self.dizionario_stazioni)
+        return self.lista_tratte
+
 
     def build_graph(self, year: int):
         """
@@ -14,6 +33,15 @@ class Model:
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
         # TODO
+        self.G.clear()
+        if len(self.lista_tratte) == 0:
+            self.get_stazioni()
+            self.get_tratte()
+
+        for tratta in self.lista_tratte:
+            if tratta.anno <= year:
+                self.G.add_edge(tratta.stazione1, tratta.stazione2)
+        return self.G
 
     def get_nodes(self):
         """
@@ -21,6 +49,11 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         # TODO
+        lista_stazioni_considerate = []
+        for node in self.G.nodes():
+            lista_stazioni_considerate.append(node)
+        return sorted(lista_stazioni_considerate, key = lambda node: node.id)
+        # restituisco le stazioni d'interesse ordinate per id crescente
 
     def get_num_neighbors(self, node):
         """
@@ -29,6 +62,11 @@ class Model:
         :return: numero di vicini diretti del nodo indicato
         """
         # TODO
+        set_vicini = set()
+        for vicino in self.G.neighbors(node):
+            set_vicini.add(vicino)
+        count = len(set_vicini)
+        return count
 
     def get_num_connected_components(self):
         """
@@ -36,6 +74,9 @@ class Model:
         :return: numero di componenti connesse
         """
         # TODO
+        if self.G is None:
+            return 0
+        return nx.number_connected_components(self.G) # funzione di nx che mi restituisce il numero di componenti connesse del grafo
 
     def get_reachable(self, start):
         """
