@@ -96,3 +96,43 @@ class Model:
         """
 
         # TODO
+
+        # METODO NETWORKX : DFS
+        a = self.get_reachable_dfs_tree(start)
+
+        # METODO RICORSIVO
+        b = self.get_reachable_recursive(start)
+
+        return b
+
+
+    def get_reachable_dfs_tree(self, start):
+        if start not in self.G:
+            return []
+
+        albero = nx.dfs_tree(self.G, start)
+        stazioni = list(albero.nodes())
+        stazioni.remove(start)
+        return stazioni
+
+    def get_reachable_recursive(self,start):
+        if start not in self.G:
+            return []
+
+        visitati = set()  # Insieme che uso per tener traccia dei nodi già visitati
+        elenco_nodi = []  # Lista di nodi nell'ordine in cui vengono visitati durante la DFS
+
+        def ricorsione(nodo):
+            visitati.add(nodo)
+            elenco_nodi.append(nodo)
+            for vicino in self.G.neighbors(nodo):
+                if vicino not in visitati:
+                    ricorsione(vicino)
+
+        # parte la ricorsione sul nodo sorgente
+        ricorsione(start)
+
+        if start in elenco_nodi:
+            elenco_nodi.remove(start)
+
+        return elenco_nodi
